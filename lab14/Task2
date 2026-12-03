@@ -1,0 +1,98 @@
+# Оценка студента по баллам: 90-100 A, 75-89 B, 50-74 C, ниже 50 F
+
+def grade(score, bonus=0):
+    # баллы должны быть целым числом (bool не считаем числом)
+    if isinstance(score, bool) or not isinstance(score, int):
+        raise ValueError("Баллы должны быть целым числом")
+    if not 0 <= score <= 100:
+        raise ValueError("Баллы должны быть от 0 до 100")
+    # новое требование: бонусные баллы от 0 до 10, итог не больше 100
+    if isinstance(bonus, bool) or not isinstance(bonus, int) or not 0 <= bonus <= 10:
+        raise ValueError("Бонус должен быть целым числом от 0 до 10")
+    total = min(score + bonus, 100)
+
+    if total >= 90:
+        return "A"
+    elif total >= 75:
+        return "B"
+    elif total >= 50:
+        return "C"
+    else:
+        return "F"
+
+import unittest
+from solution import grade
+
+
+class GradeTests(unittest.TestCase):
+
+    # обычные случаи
+    def test_normal_a(self):
+        self.assertEqual(grade(95), "A")
+
+    def test_normal_b(self):
+        self.assertEqual(grade(80), "B")
+
+    def test_normal_c(self):
+        self.assertEqual(grade(60), "C")
+
+    def test_normal_f(self):
+        self.assertEqual(grade(30), "F")
+
+    # граничные случаи
+    def test_boundary_a_90(self):
+        self.assertEqual(grade(90), "A")
+
+    def test_boundary_b_89(self):
+        self.assertEqual(grade(89), "B")
+
+    def test_boundary_b_75(self):
+        self.assertEqual(grade(75), "B")
+
+    def test_boundary_c_74(self):
+        self.assertEqual(grade(74), "C")
+
+    def test_boundary_c_50(self):
+        self.assertEqual(grade(50), "C")
+
+    def test_boundary_f_49(self):
+        self.assertEqual(grade(49), "F")
+
+    def test_zero(self):
+        self.assertEqual(grade(0), "F")
+
+    def test_hundred(self):
+        self.assertEqual(grade(100), "A")
+
+    # некорректный ввод
+    def test_negative_score(self):
+        with self.assertRaises(ValueError):
+            grade(-1)
+
+    def test_over_hundred(self):
+        with self.assertRaises(ValueError):
+            grade(101)
+
+    def test_float_score(self):
+        with self.assertRaises(ValueError):
+            grade(85.5)
+
+    def test_string_score(self):
+        with self.assertRaises(ValueError):
+            grade("90")
+
+    # новое требование (творческое задание): необязательные бонусные баллы
+    def test_bonus_raises_grade(self):
+        self.assertEqual(grade(88, bonus=2), "A")
+
+    def test_bonus_total_not_over_100(self):
+        self.assertEqual(grade(95, bonus=10), "A")
+
+    def test_bonus_invalid(self):
+        with self.assertRaises(ValueError):
+            grade(80, bonus=11)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
