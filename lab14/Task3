@@ -1,0 +1,106 @@
+# Бронирование мест: номера от 1 до N
+
+class SeatBooking:
+    def __init__(self, n):
+        # количество мест: положительное целое число
+        if isinstance(n, bool) or not isinstance(n, int) or n < 1:
+            raise ValueError("Количество мест должно быть положительным целым числом")
+        self.n = n
+        self.booked = set()  # номера занятых мест
+
+    def _check_seat(self, seat):
+        if isinstance(seat, bool) or not isinstance(seat, int):
+            raise ValueError("Номер места должен быть целым числом")
+        if seat < 1 or seat > self.n:
+            raise ValueError("Такого места нет")
+
+    def book(self, seat):
+        self._check_seat(seat)
+        if seat in self.booked:
+            raise ValueError("Место уже забронировано")
+        self.booked.add(seat)
+
+    # новое требование: отмена брони
+    def cancel(self, seat):
+        self._check_seat(seat)
+        if seat not in self.booked:
+            raise ValueError("Это место не было забронировано")
+        self.booked.remove(seat)
+
+    def is_booked(self, seat):
+        self._check_seat(seat)
+        return seat in self.booked
+
+    def free_seats(self):
+        return [s for s in range(1, self.n + 1) if s not in self.booked]
+
+
+import unittest
+from solution import SeatBooking
+
+
+class SeatTests(unittest.TestCase):
+    def setUp(self):
+        # новый зал в каждом тесте, чтобы тесты не зависели друг от друга
+        self.hall = SeatBooking(10)
+
+    def test_book_normal(self):
+        self.hall.book(5)
+        self.assertTrue(self.hall.is_booked(5))
+
+    def test_book_first_seat(self):
+        self.hall.book(1)
+        self.assertTrue(self.hall.is_booked(1))
+
+    def test_book_last_seat(self):
+        self.hall.book(10)
+        self.assertTrue(self.hall.is_booked(10))
+
+    def test_seat_zero_invalid(self):
+        with self.assertRaises(ValueError):
+            self.hall.book(0)
+
+    def test_seat_over_n_invalid(self):
+        with self.assertRaises(ValueError):
+            self.hall.book(11)
+
+    def test_double_booking_invalid(self):
+        self.hall.book(3)
+        with self.assertRaises(ValueError):
+            self.hall.book(3)
+
+    def test_seat_not_integer_invalid(self):
+        with self.assertRaises(ValueError):
+            self.hall.book("3")
+        with self.assertRaises(ValueError):
+            self.hall.book(2.5)
+
+    def test_free_seats_after_booking(self):
+        self.hall.book(3)
+        self.hall.book(7)
+        self.assertEqual(self.hall.free_seats(), [1, 2, 4, 5, 6, 8, 9, 10])
+
+    def test_halls_are_independent(self):
+        self.hall.book(2)
+        other = SeatBooking(10)
+        self.assertFalse(other.is_booked(2))
+
+    def test_invalid_hall_size(self):
+        for bad in (0, -5, "10"):
+            with self.assertRaises(ValueError):
+                SeatBooking(bad)
+
+    # новое требование (творческое задание): отмена брони
+    def test_cancel_frees_seat(self):
+        self.hall.book(4)
+        self.hall.cancel(4)
+        self.assertFalse(self.hall.is_booked(4))
+        self.hall.book(4)  # после отмены место снова можно забронировать
+
+    def test_cancel_not_booked_invalid(self):
+        with self.assertRaises(ValueError):
+            self.hall.cancel(4)
+
+
+if __name__ == "__main__":
+    unittest.main()
