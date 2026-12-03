@@ -1,0 +1,74 @@
+# Конвертер температуры: градусы Цельсия -> Фаренгейты
+
+def celsius_to_fahrenheit(celsius):
+    # температура должна быть числом (bool не считаем числом)
+    if isinstance(celsius, bool) or not isinstance(celsius, (int, float)):
+        raise ValueError("Температура должна быть числом")
+    # ниже абсолютного нуля температуры не бывает
+    if celsius < -273.15:
+        raise ValueError("Температура ниже абсолютного нуля")
+    # новое требование: результат округляется до 2 знаков после запятой
+    return round(celsius * 9 / 5 + 32, 2)
+
+import unittest
+from solution import celsius_to_fahrenheit
+
+
+class TemperatureTests(unittest.TestCase):
+
+    def test_normal(self):
+        self.assertAlmostEqual(celsius_to_fahrenheit(25), 77)
+
+    def test_zero(self):
+        self.assertEqual(celsius_to_fahrenheit(0), 32)
+
+    def test_boiling_point(self):
+        self.assertEqual(celsius_to_fahrenheit(100), 212)
+
+    def test_minus_40(self):
+        self.assertEqual(celsius_to_fahrenheit(-40), -40)
+
+    def test_fraction(self):
+        self.assertAlmostEqual(celsius_to_fahrenheit(36.6), 97.88)
+
+    def test_absolute_zero(self):
+        self.assertAlmostEqual(celsius_to_fahrenheit(-273.15), -459.67)
+
+    def test_below_absolute_zero(self):
+        with self.assertRaises(ValueError):
+            celsius_to_fahrenheit(-300)
+
+    def test_not_a_number(self):
+        with self.assertRaises(ValueError):
+            celsius_to_fahrenheit("25")
+
+    # новое требование (творческое задание): результат округляется до 2 знаков
+    def test_rounding_two_digits(self):
+        self.assertEqual(celsius_to_fahrenheit(36.6), 97.88)
+
+
+if __name__ == "__main__":
+    unittest.main()
+
+
+# Конвертер температуры (вариант 2, базовый уровень)
+
+Лабораторная работа №14, дисциплина «Технология программирования».
+Автор: Молотов Эльдар, группа ИС-25-21.
+
+## Что это
+Функция переводит градусы Цельсия в Фаренгейты и модульные тесты к ней (unittest).
+
+## Файлы
+- `solution.py`: программа
+- `test_solution.py`: тесты
+
+## Как запустить тесты
+Команды выполнять из этой папки:
+
+```
+python -m unittest -v
+```
+
+Нужен Python 3, сторонние библиотеки не требуются.
+
